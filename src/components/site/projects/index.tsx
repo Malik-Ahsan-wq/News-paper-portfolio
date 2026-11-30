@@ -37,22 +37,28 @@ export function Projects({ projects: staticProjects = PROJECTS }: ProjectsProps)
         initial="hidden"
         whileInView="show"
         viewport={viewportOnce}
-        className="relative mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8"
+        className="relative mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20 lg:px-8"
       >
         <motion.div
           variants={fadeUp}
-          className="mb-12 flex flex-wrap items-end justify-between gap-4"
+          className="mb-12"
         >
-          <div>
-            <span className="eyebrow text-primary">Selected Work</span>
-            <h2
-              id="work-title"
-              className="mt-2 font-display text-3xl font-black uppercase tracking-[0.05em] sm:text-4xl"
-            >
-              Projects
-            </h2>
+          <div className="flex items-baseline justify-between border-b-[3px] border-ink pb-0">
+            <div className="flex items-baseline gap-4">
+              <span className="eyebrow text-[10px] text-primary tracking-[0.25em]">Selected Work</span>
+              <h2
+                id="work-title"
+                className="font-display text-[clamp(1.8rem,4vw,2.8rem)] font-black uppercase tracking-[0.04em] text-ink"
+              >
+                Projects
+              </h2>
+            </div>
+            <span className="eyebrow text-[10px] text-muted-foreground tracking-[0.2em] hidden sm:block">
+              Case Studies
+            </span>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-ink-soft">
+          <div className="h-px bg-ink mt-[3px]" />
+          <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-ink-soft">
             A selection of products and experiences designed and built. Click any screenshot to view
             it in fullscreen.
           </p>
@@ -67,7 +73,7 @@ export function Projects({ projects: staticProjects = PROJECTS }: ProjectsProps)
           <motion.div variants={fadeUp} className="mt-12 flex justify-center">
             <Link
               to="/projects"
-              className="inline-flex items-center gap-2 rounded-full border border-ink bg-ink px-7 py-3 text-sm font-semibold text-paper transition-colors duration-300 hover:border-primary hover:bg-primary"
+              className="eyebrow inline-flex items-center gap-2 border-2 border-ink bg-ink px-8 py-3.5 text-[10.5px] text-paper tracking-[0.2em] transition-colors duration-300 hover:border-primary hover:bg-primary"
             >
               View all projects
               <ArrowRight className="size-4" />

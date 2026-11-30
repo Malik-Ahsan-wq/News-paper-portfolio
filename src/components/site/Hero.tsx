@@ -220,25 +220,25 @@ export function Hero() {
       {cfg.background.grid && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          className="pointer-events-none absolute inset-0 opacity-[0.04]"
           style={{
             backgroundImage:
-              "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-            maskImage: "radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%)",
+              "linear-gradient(to right, var(--ink) 1px, transparent 1px), linear-gradient(to bottom, var(--ink) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+            maskImage: "radial-gradient(ellipse 90% 80% at 50% 30%, #000 30%, transparent 100%)",
             WebkitMaskImage:
-              "radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%)",
+              "radial-gradient(ellipse 90% 80% at 50% 30%, #000 30%, transparent 100%)",
           }}
         />
       )}
       {cfg.background.glow && (
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 size-88 rounded-full bg-primary/20 blur-3xl sm:size-128"
+          className="pointer-events-none absolute -right-32 -top-32 size-[500px] rounded-full bg-primary/10 blur-[80px]"
           {...loopProps(
             reduced,
-            { scale: [1, 1.15, 1], opacity: [0.6, 1, 0.6] },
-            { duration: 9, repeat: Infinity, ease: "easeInOut" },
+            { scale: [1, 1.12, 1], opacity: [0.5, 0.9, 0.5] },
+            { duration: 10, repeat: Infinity, ease: "easeInOut" },
           )}
         />
       )}
@@ -248,23 +248,23 @@ export function Hero() {
         variants={stagger}
         initial="hidden"
         animate="show"
-        className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-24"
+        className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-28"
       >
         {/* Text column */}
         <div className="order-2 lg:order-1">
-          <motion.div variants={fadeUp} className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <motion.div variants={fadeUp} className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
             {cfg.badge.show && (
-              <span className="eyebrow bg-primary px-2.5 py-1 text-primary-foreground">
-                {cfg.badge.label}
+              <span className="eyebrow bg-primary px-3 py-1 text-primary-foreground text-[10px] tracking-[0.22em]">
+                ★ {cfg.badge.label}
               </span>
             )}
-            <span className="eyebrow text-muted-foreground">{cfg.eyebrow}</span>
+            <span className="eyebrow text-[10px] text-muted-foreground tracking-[0.22em]">{cfg.eyebrow}</span>
           </motion.div>
 
           {cfg.badge.status.show && (
             <motion.div
               variants={fadeUp}
-              className="mb-6 inline-flex items-center gap-2 border border-border bg-paper-alt px-3 py-1.5 text-xs font-medium text-ink-soft"
+              className="mb-7 inline-flex items-center gap-2 border border-border bg-paper-alt px-3.5 py-2 text-xs font-medium text-ink-soft"
             >
               <span className="relative flex size-2">
                 <span
@@ -281,20 +281,19 @@ export function Hero() {
           <motion.h1
             variants={fadeUp}
             id="hero-headline"
-            className="font-display text-[clamp(2.1rem,7.2vw,4.5rem)] font-black leading-[1.05] tracking-[-0.015em]"
+            className="font-display text-[clamp(2.4rem,7.5vw,5rem)] font-black leading-[1.02] tracking-[-0.02em]"
           >
-            <span className="block text-[0.45em] font-semibold italic tracking-normal text-ink-soft">
+            <span className="block text-[0.38em] font-semibold italic tracking-[0.04em] text-ink-soft mb-1">
               {cfg.headline.prefix}
             </span>
-            {/* Reserve height so the layout doesn't jump while typing/deleting */}
             <span className="block min-h-[2.1em] sm:min-h-[1.1em]">
               <span className="sr-only">{cfg.headline.roles.join(", ")}</span>
               <span aria-hidden="true">
                 {text}
                 <span
-                  className="ml-1 inline-block w-[0.45ch] translate-y-[-0.05em] bg-primary align-baseline"
+                  className="ml-0.5 inline-block w-[0.4ch] translate-y-[-0.05em] bg-primary align-baseline"
                   style={{
-                    height: "0.82em",
+                    height: "0.85em",
                     animation: typing || reduced ? "none" : "caret-blink 1.1s step-end infinite",
                   }}
                 />
@@ -304,14 +303,14 @@ export function Hero() {
 
           <motion.p
             variants={fadeUp}
-            className="mt-5 font-display text-base italic text-ink-soft sm:text-lg"
+            className="mt-4 font-display text-[0.95rem] italic text-ink-soft border-l-2 border-primary pl-3"
           >
             By {PERSON.name} — {PERSON.role}, {PERSON.city}
           </motion.p>
 
           <motion.p
             variants={fadeUp}
-            className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-[1.0625rem]"
+            className="mt-5 max-w-xl text-[1.0625rem] leading-[1.8] text-ink-soft"
           >
             {cfg.description(PERSON.experience.toLowerCase())}
           </motion.p>
@@ -319,11 +318,11 @@ export function Hero() {
           {/* CTAs */}
           <motion.div
             variants={fadeUp}
-            className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
+            className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
           >
             <a
               href={cfg.ctas.primary.href}
-              className={`eyebrow group inline-flex items-center justify-center gap-2 border border-ink bg-ink px-6 py-3.5 text-paper transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:bg-primary ${FOCUS_RING}`}
+              className={`eyebrow group inline-flex items-center justify-center gap-2 border-2 border-ink bg-ink px-7 py-3.5 text-paper transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:bg-primary ${FOCUS_RING}`}
             >
               {cfg.ctas.primary.label}
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -333,7 +332,7 @@ export function Hero() {
               <a
                 href={PERSON.resume}
                 download
-                className={`eyebrow inline-flex items-center justify-center gap-2 border border-primary px-6 py-3.5 text-primary transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-paper ${FOCUS_RING}`}
+                className={`eyebrow inline-flex items-center justify-center gap-2 border-2 border-primary px-7 py-3.5 text-primary transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-paper ${FOCUS_RING}`}
               >
                 <Download className="size-4" />
                 {cfg.ctas.resume.label}
@@ -352,9 +351,10 @@ export function Hero() {
           {cfg.socials.show && (
             <motion.ul
               variants={fadeUp}
-              className="mt-8 flex items-center gap-3"
+              className="mt-8 flex items-center gap-2.5"
               aria-label="Social links"
             >
+              <li className="eyebrow text-[10px] text-muted-foreground mr-1 tracking-[0.2em]">Follow</li>
               {cfg.socials.items.map(({ label, href, icon: Icon }) => {
                 const external = href.startsWith("http");
                 return (
@@ -363,9 +363,9 @@ export function Hero() {
                       href={href}
                       aria-label={label}
                       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className={`inline-flex size-10 items-center justify-center border border-border text-ink-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-paper ${FOCUS_RING}`}
+                      className={`inline-flex size-9 items-center justify-center border border-border text-ink-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-paper ${FOCUS_RING}`}
                     >
-                      <Icon className="size-4" />
+                      <Icon className="size-3.5" />
                     </a>
                   </li>
                 );
@@ -380,15 +380,21 @@ export function Hero() {
           className="relative order-1 mx-auto w-full max-w-sm self-start sm:max-w-md lg:order-2 lg:max-w-none"
         >
           <TiltFrame enabled={cfg.portrait.tilt && !reduced}>
-            <div className="group relative border border-ink p-2 shadow-paper">
+            <div className="group relative border-2 border-ink p-2.5 shadow-paper">
               {cfg.portrait.spinningBorder && (
                 <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
                   <div
-                    className="absolute -inset-1 border-2 border-dashed border-primary/70"
-                    style={{ animation: reduced ? "none" : "border-spin 12s linear infinite" }}
+                    className="absolute -inset-1.5 border-2 border-dashed border-primary/50"
+                    style={{ animation: reduced ? "none" : "border-spin 14s linear infinite" }}
                   />
                 </div>
               )}
+              {/* BREAKING badge */}
+              <div className="absolute -top-3 left-4 z-10">
+                <span className="eyebrow bg-primary px-2.5 py-1 text-[9px] text-primary-foreground tracking-[0.25em]">
+                  ★ Featured
+                </span>
+              </div>
               <img
                 src={heroPortrait}
                 alt={`${PERSON.name} at his desk`}
@@ -396,14 +402,15 @@ export function Hero() {
                 height={912}
                 fetchPriority="high"
                 decoding="async"
-                className={`w-full transition-[filter,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`w-full transition-[filter,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   cfg.portrait.grayscaleUntilHover ? "grayscale group-hover:grayscale-0" : ""
                 }`}
               />
-              <div className="pointer-events-none absolute inset-x-2 bottom-2 bg-ink/85 px-3 py-2 text-center backdrop-blur-[2px]">
-                <p className="font-display text-base font-black uppercase tracking-widest text-paper sm:text-xl">
+              <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 bg-ink/90 px-4 py-2.5 text-center backdrop-blur-[2px]">
+                <p className="font-display text-sm font-black uppercase tracking-[0.18em] text-paper sm:text-base">
                   {PERSON.name}
                 </p>
+                <p className="eyebrow text-[9px] text-paper/60 mt-0.5 tracking-[0.2em]">{PERSON.role}</p>
               </div>
 
               {/* Floating tech badges */}
@@ -411,12 +418,12 @@ export function Hero() {
                 <motion.span
                   key={badge.text}
                   aria-hidden
-                  className={`eyebrow pointer-events-none absolute border border-ink bg-paper px-2.5 py-1 text-ink shadow-paper ${badge.position}`}
+                  className={`eyebrow pointer-events-none absolute border-2 border-ink bg-paper px-2.5 py-1 text-[10px] text-ink shadow-paper ${badge.position}`}
                   style={{ transform: "translateZ(40px)" }}
                   {...loopProps(
                     reduced,
-                    { y: [0, -8, 0] },
-                    { duration: 4 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.4 },
+                    { y: [0, -7, 0] },
+                    { duration: 4 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 },
                   )}
                 >
                   {badge.text}
@@ -424,8 +431,8 @@ export function Hero() {
               ))}
             </div>
           </TiltFrame>
-          <figcaption className="mt-3 border-t border-border pt-2 text-xs italic text-muted-foreground sm:text-[13px]">
-            Fig 1. — {PERSON.name} at work, {PERSON.city.split(",")[0]}, {cfg.portrait.captionYear}.
+          <figcaption className="mt-3 border-t border-border pt-2.5 text-[12px] italic text-muted-foreground">
+            <span className="font-semibold not-italic text-ink-soft">Fig 1.</span> — {PERSON.name} at work, {PERSON.city.split(",")[0]}, {cfg.portrait.captionYear}.
           </figcaption>
         </motion.figure>
       </motion.div>
@@ -455,16 +462,16 @@ export function Hero() {
       {/* ── Tech marquee ── */}
       {cfg.techMarquee.show && (
         <div
-          className="relative overflow-hidden border-t border-border py-3"
+          className="relative overflow-hidden border-t border-border bg-paper-alt py-3.5"
           aria-hidden
           style={{
-            maskImage: "linear-gradient(to right, transparent, #000 8%, #000 92%, transparent)",
+            maskImage: "linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)",
             WebkitMaskImage:
-              "linear-gradient(to right, transparent, #000 8%, #000 92%, transparent)",
+              "linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)",
           }}
         >
           <motion.div
-            className="flex w-max gap-10 whitespace-nowrap"
+            className="flex w-max gap-12 whitespace-nowrap"
             {...loopProps(
               reduced,
               { x: ["0%", "-50%"] },
@@ -472,7 +479,7 @@ export function Hero() {
             )}
           >
             {[...cfg.techMarquee.items, ...cfg.techMarquee.items].map((item, i) => (
-              <span key={`${item}-${i}`} className="eyebrow flex items-center gap-10 text-muted-foreground">
+              <span key={`${item}-${i}`} className="eyebrow flex items-center gap-12 text-[10px] text-muted-foreground tracking-[0.22em]">
                 {item}
                 <span className="size-1 rotate-45 bg-primary" />
               </span>
@@ -487,23 +494,23 @@ export function Hero() {
           variants={stagger}
           initial="hidden"
           animate="show"
-          className="relative border-t border-border bg-paper-alt"
+          className="relative border-t-2 border-ink bg-paper-alt"
         >
           <div className="mx-auto grid max-w-6xl grid-cols-2 px-5 sm:grid-cols-4">
             {STATS.map((stat, i) => (
               <motion.div
                 key={stat.label}
                 variants={fadeUp}
-                className={`px-2 py-5 text-center sm:py-7 ${
+                className={`px-4 py-6 text-center sm:py-8 ${
                   i % 2 === 0 ? "border-r border-border" : "sm:border-r sm:border-border"
                 } ${i < 2 ? "border-b border-border sm:border-b-0" : ""} ${
                   i === STATS.length - 1 ? "sm:border-r-0" : ""
                 }`}
               >
-                <p className="font-display text-3xl font-black text-primary sm:text-4xl lg:text-5xl">
+                <p className="font-display text-[2.2rem] font-black text-primary sm:text-[2.6rem] lg:text-[3rem] leading-none">
                   <CountUp to={stat.value} suffix={stat.suffix} />
                 </p>
-                <p className="eyebrow mt-1 text-muted-foreground">{stat.label}</p>
+                <p className="eyebrow mt-2 text-[10px] text-muted-foreground tracking-[0.2em]">{stat.label}</p>
               </motion.div>
             ))}
           </div>
