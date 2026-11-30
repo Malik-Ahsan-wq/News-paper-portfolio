@@ -1,128 +1,514 @@
-import { motion } from "motion/react";
-import { Download } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import type { MotionProps } from "motion/react";
+import { ArrowDown, ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { PERSON, STATS, heroPortrait } from "./data";
 import { fadeUp, stagger } from "./motion";
-import { useTypewriter } from "./useTypewriter";
 import { CountUp } from "./CountUp";
 
-const HEADLINE = "Full-Stack & Shopify Developer";
+/* ──────────────────────────────────────────────────────────────
+ * HERO CONFIG — edit this block to customize the whole section.
+ * Every feature below can be switched on/off or re-worded here
+ * without touching the component code.
+ * ────────────────────────────────────────────────────────────── */
+const HERO_CONFIG = {
+  badge: {
+    show: true,
+    label: "Featured",
+    // Small status pill shown under the badge
+    status: { show: true, text: "Available for new projects" },
+  },
 
-export function Hero() {
-  const { typed, done } = useTypewriter(HEADLINE, 22, 300);
+  eyebrow: "MERN Stack · Next.js · Shopify",
+
+  headline: {
+    // Static first line, followed by a typewriter that cycles through `roles`
+    prefix: "I build as a",
+    roles: [
+      "Full-Stack Developer",
+      "Shopify Developer",
+      "Next.js Engineer",
+      "MERN Stack Developer",
+    ],
+    typeSpeed: 55, // ms per character while typing
+    deleteSpeed: 30, // ms per character while deleting
+    holdDelay: 1700, // ms to pause once a role is fully typed
+    startDelay: 400,
+    loop: true, // false = stop on the last role
+  },
+
+  description: (experience: string) =>
+    `A versatile full-stack developer with ${experience} of professional experience in MERN stack, Next.js and Shopify — building modern, scalable and high-performance web applications and e-commerce solutions, while crafting engaging designs and marketing assets with Canva.`,
+
+  ctas: {
+    primary: { label: "View my work", href: "#projects" },
+    secondary: { label: "Hire me", href: "#contact" },
+    resume: { show: true, label: "Download Resume" },
+  },
+
+  socials: {
+    show: true,
+    items: [
+      { label: "GitHub", href: "https://github.com/", icon: Github },
+      { label: "LinkedIn", href: "https://linkedin.com/", icon: Linkedin },
+      { label: "Email", href: "#contact", icon: Mail },
+    ] as { label: string; href: string; icon: LucideIcon }[],
+  },
+
+  techMarquee: {
+    show: true,
+    speedSeconds: 28,
+    items: [
+      "React",
+      "Next.js",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "TypeScript",
+      "Shopify Liquid",
+      "Tailwind CSS",
+      "REST APIs",
+      "Canva",
+    ],
+  },
+
+  portrait: {
+    tilt: true, // 3D mouse-follow tilt on desktop
+    grayscaleUntilHover: true,
+    spinningBorder: true,
+    captionYear: 2026,
+    floatingBadges: [
+      { text: "MERN", position: "-left-3 top-8 sm:-left-6" },
+      { text: "Shopify", position: "-right-3 top-1/3 sm:-right-6" },
+      { text: "Next.js", position: "-left-3 bottom-24 sm:-left-6" },
+    ],
+  },
+
+  background: {
+    grid: true,
+    glow: true,
+  },
+
+  stats: { show: true },
+  scrollCue: { show: true, href: "#projects" },
+};
+
+type TypewriterOptions = Omit<typeof HERO_CONFIG.headline, "prefix" | "roles">;
+
+/* ───────────────────────── Motion helper ─────────────────────────
+ * Returns looping animation props, or nothing at all when the visitor
+ * prefers reduced motion (safe with `exactOptionalPropertyTypes`).
+ */
+function loopProps(
+  reduced: boolean,
+  animate: MotionProps["animate"],
+  transition: MotionProps["transition"],
+): MotionProps {
+  return reduced ? {} : { animate, transition };
+}
+
+/* ───────────────────────── Rotating typewriter ───────────────────────── */
+
+function useRotatingTypewriter(roles: string[], options: TypewriterOptions, disabled: boolean) {
+  const { typeSpeed, deleteSpeed, holdDelay, startDelay, loop } = options;
+  const firstRole = roles[0] ?? "";
+
+  const [text, setText] = useState(disabled ? firstRole : "");
+  const [phase, setPhase] = useState<"start" | "typing" | "holding" | "deleting">("start");
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (disabled || roles.length === 0) {
+      setText(firstRole);
+      return;
+    }
+
+    const current = roles[index] ?? "";
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    switch (phase) {
+      case "start":
+        timer = setTimeout(() => setPhase("typing"), startDelay);
+        break;
+
+      case "typing":
+        if (text.length < current.length) {
+          timer = setTimeout(() => setText(current.slice(0, text.length + 1)), typeSpeed);
+        } else if (loop || index < roles.length - 1) {
+          setPhase("holding");
+        }
+        break;
+
+      case "holding":
+        timer = setTimeout(() => setPhase("deleting"), holdDelay);
+        break;
+
+      case "deleting":
+        if (text.length > 0) {
+          timer = setTimeout(() => setText(current.slice(0, text.length - 1)), deleteSpeed);
+        } else {
+          setIndex((i) => (i + 1) % roles.length);
+          setPhase("typing");
+        }
+        break;
+    }
+
+    return () => clearTimeout(timer);
+  }, [text, phase, index, roles, firstRole, typeSpeed, deleteSpeed, holdDelay, startDelay, loop, disabled]);
+
+  return { text, typing: phase === "typing" || phase === "deleting" };
+}
+
+/* ───────────────────────── Tilt portrait ───────────────────────── */
+
+function TiltFrame({ children, enabled }: { children: React.ReactNode; enabled: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 140, damping: 18 });
+  const springY = useSpring(y, { stiffness: 140, damping: 18 });
+  const rotateY = useTransform(springX, [-0.5, 0.5], [-7, 7]);
+  const rotateX = useTransform(springY, [-0.5, 0.5], [6, -6]);
+
+  if (!enabled) return <div>{children}</div>;
 
   return (
-    <section className="border-b border-ink/80" aria-labelledby="hero-headline">
+    <div style={{ perspective: 1000 }}>
+      <motion.div
+        ref={ref}
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        onMouseMove={(e) => {
+          const rect = ref.current?.getBoundingClientRect();
+          if (!rect) return;
+          x.set((e.clientX - rect.left) / rect.width - 0.5);
+          y.set((e.clientY - rect.top) / rect.height - 0.5);
+        }}
+        onMouseLeave={() => {
+          x.set(0);
+          y.set(0);
+        }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+/* ───────────────────────── Hero ───────────────────────── */
+
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+
+export function Hero() {
+  const reduced = !!useReducedMotion();
+  const cfg = HERO_CONFIG;
+  const { text, typing } = useRotatingTypewriter(cfg.headline.roles, cfg.headline, reduced);
+
+  return (
+    <section
+      className="relative overflow-hidden border-b border-ink/80"
+      aria-labelledby="hero-headline"
+    >
+      {/* ── Decorative background ── */}
+      {cfg.background.grid && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+            maskImage: "radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%)",
+          }}
+        />
+      )}
+      {cfg.background.glow && (
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute -right-24 -top-24 size-88 rounded-full bg-primary/20 blur-3xl sm:size-128"
+          {...loopProps(
+            reduced,
+            { scale: [1, 1.15, 1], opacity: [0.6, 1, 0.6] },
+            { duration: 9, repeat: Infinity, ease: "easeInOut" },
+          )}
+        />
+      )}
+
+      {/* ── Main content ── */}
       <motion.div
         variants={stagger}
         initial="hidden"
         animate="show"
-        className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1.15fr_1fr] lg:py-16"
+        className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-24"
       >
-        <div>
-          <motion.div variants={fadeUp} className="mb-5 flex flex-wrap items-center gap-3">
-            <span className="eyebrow bg-primary px-2.5 py-1 text-primary-foreground">Featured</span>
-            <span className="eyebrow text-muted-foreground">MERN Stack · Next.js · Shopify</span>
+        {/* Text column */}
+        <div className="order-2 lg:order-1">
+          <motion.div variants={fadeUp} className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            {cfg.badge.show && (
+              <span className="eyebrow bg-primary px-2.5 py-1 text-primary-foreground">
+                {cfg.badge.label}
+              </span>
+            )}
+            <span className="eyebrow text-muted-foreground">{cfg.eyebrow}</span>
           </motion.div>
 
-          <h1
-            id="hero-headline"
-            className="font-display text-[2.6rem] font-black leading-[1.02] tracking-[-0.015em] sm:text-6xl lg:text-[4.75rem]"
-          >
-            {typed}
-            <span
-              aria-hidden="true"
-              className="ml-1 inline-block w-[0.5ch] translate-y-[-0.05em] bg-primary align-baseline"
-              style={{
-                height: "0.85em",
-                animation: done ? "caret-blink 1.1s step-end infinite" : "none",
-              }}
-            />
-          </h1>
+          {cfg.badge.status.show && (
+            <motion.div
+              variants={fadeUp}
+              className="mb-6 inline-flex items-center gap-2 border border-border bg-paper-alt px-3 py-1.5 text-xs font-medium text-ink-soft"
+            >
+              <span className="relative flex size-2">
+                <span
+                  className={`absolute inline-flex size-full rounded-full bg-emerald-500/70 ${
+                    reduced ? "" : "animate-ping"
+                  }`}
+                />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              </span>
+              {cfg.badge.status.text}
+            </motion.div>
+          )}
 
-          <motion.p variants={fadeUp} className="mt-6 font-display text-lg italic text-ink-soft">
+          <motion.h1
+            variants={fadeUp}
+            id="hero-headline"
+            className="font-display text-[clamp(2.1rem,7.2vw,4.5rem)] font-black leading-[1.05] tracking-[-0.015em]"
+          >
+            <span className="block text-[0.45em] font-semibold italic tracking-normal text-ink-soft">
+              {cfg.headline.prefix}
+            </span>
+            {/* Reserve height so the layout doesn't jump while typing/deleting */}
+            <span className="block min-h-[2.1em] sm:min-h-[1.1em]">
+              <span className="sr-only">{cfg.headline.roles.join(", ")}</span>
+              <span aria-hidden="true">
+                {text}
+                <span
+                  className="ml-1 inline-block w-[0.45ch] translate-y-[-0.05em] bg-primary align-baseline"
+                  style={{
+                    height: "0.82em",
+                    animation: typing || reduced ? "none" : "caret-blink 1.1s step-end infinite",
+                  }}
+                />
+              </span>
+            </span>
+          </motion.h1>
+
+          <motion.p
+            variants={fadeUp}
+            className="mt-5 font-display text-base italic text-ink-soft sm:text-lg"
+          >
             By {PERSON.name} — {PERSON.role}, {PERSON.city}
           </motion.p>
 
           <motion.p
             variants={fadeUp}
-            className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-ink-soft"
+            className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-[1.0625rem]"
           >
-            A versatile full-stack developer with {PERSON.experience.toLowerCase()} of professional
-            experience in MERN stack, Next.js and Shopify — building modern, scalable and
-            high-performance web applications and e-commerce solutions, while crafting engaging
-            designs and marketing assets with Canva.
+            {cfg.description(PERSON.experience.toLowerCase())}
           </motion.p>
 
-          <motion.div variants={fadeUp} className="mt-8 flex flex-wrap items-center gap-6">
+          {/* CTAs */}
+          <motion.div
+            variants={fadeUp}
+            className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
+          >
             <a
-              href="#projects"
-              className="eyebrow border border-ink bg-ink px-6 py-3 text-paper transition-colors hover:border-primary hover:bg-primary"
+              href={cfg.ctas.primary.href}
+              className={`eyebrow group inline-flex items-center justify-center gap-2 border border-ink bg-ink px-6 py-3.5 text-paper transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:bg-primary ${FOCUS_RING}`}
             >
-              View my work
+              {cfg.ctas.primary.label}
+              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
-            <a href="#contact" className="eyebrow link-underline text-primary">
-              Hire me →
-            </a>
+
+            {cfg.ctas.resume.show && (
+              <a
+                href={PERSON.resume}
+                download
+                className={`eyebrow inline-flex items-center justify-center gap-2 border border-primary px-6 py-3.5 text-primary transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary hover:text-paper ${FOCUS_RING}`}
+              >
+                <Download className="size-4" />
+                {cfg.ctas.resume.label}
+              </a>
+            )}
+
             <a
-              href={PERSON.resume}
-              download
-              className="eyebrow inline-flex items-center gap-2 border border-primary px-6 py-3 text-primary transition-colors hover:bg-primary hover:text-paper"
+              href={cfg.ctas.secondary.href}
+              className="eyebrow link-underline self-start py-2 text-primary sm:self-auto sm:px-2"
             >
-              <Download className="size-4" />
-              Download Resume
+              {cfg.ctas.secondary.label} →
             </a>
           </motion.div>
+
+          {/* Socials */}
+          {cfg.socials.show && (
+            <motion.ul
+              variants={fadeUp}
+              className="mt-8 flex items-center gap-3"
+              aria-label="Social links"
+            >
+              {cfg.socials.items.map(({ label, href, icon: Icon }) => {
+                const external = href.startsWith("http");
+                return (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      aria-label={label}
+                      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className={`inline-flex size-10 items-center justify-center border border-border text-ink-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-paper ${FOCUS_RING}`}
+                    >
+                      <Icon className="size-4" />
+                    </a>
+                  </li>
+                );
+              })}
+            </motion.ul>
+          )}
         </div>
 
-        <motion.figure variants={fadeUp} className="self-start">
-          <div className="group relative border border-ink p-2 shadow-paper">
-            <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div
-                aria-hidden
-                className="absolute -inset-1 border-2 border-dashed border-primary/70"
-                style={{ animation: "border-spin 12s linear infinite" }}
+        {/* Portrait column */}
+        <motion.figure
+          variants={fadeUp}
+          className="relative order-1 mx-auto w-full max-w-sm self-start sm:max-w-md lg:order-2 lg:max-w-none"
+        >
+          <TiltFrame enabled={cfg.portrait.tilt && !reduced}>
+            <div className="group relative border border-ink p-2 shadow-paper">
+              {cfg.portrait.spinningBorder && (
+                <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <div
+                    className="absolute -inset-1 border-2 border-dashed border-primary/70"
+                    style={{ animation: reduced ? "none" : "border-spin 12s linear infinite" }}
+                  />
+                </div>
+              )}
+              <img
+                src={heroPortrait}
+                alt={`${PERSON.name} at his desk`}
+                width={1200}
+                height={912}
+                fetchPriority="high"
+                decoding="async"
+                className={`w-full transition-[filter,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  cfg.portrait.grayscaleUntilHover ? "grayscale group-hover:grayscale-0" : ""
+                }`}
               />
+              <div className="pointer-events-none absolute inset-x-2 bottom-2 bg-ink/85 px-3 py-2 text-center backdrop-blur-[2px]">
+                <p className="font-display text-base font-black uppercase tracking-widest text-paper sm:text-xl">
+                  {PERSON.name}
+                </p>
+              </div>
+
+              {/* Floating tech badges */}
+              {cfg.portrait.floatingBadges.map((badge, i) => (
+                <motion.span
+                  key={badge.text}
+                  aria-hidden
+                  className={`eyebrow pointer-events-none absolute border border-ink bg-paper px-2.5 py-1 text-ink shadow-paper ${badge.position}`}
+                  style={{ transform: "translateZ(40px)" }}
+                  {...loopProps(
+                    reduced,
+                    { y: [0, -8, 0] },
+                    { duration: 4 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.4 },
+                  )}
+                >
+                  {badge.text}
+                </motion.span>
+              ))}
             </div>
-            <img
-              src={heroPortrait}
-              alt={`${PERSON.name} at his desk`}
-              width={1200}
-              height={912}
-              className="w-full grayscale transition-[filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grayscale-0"
-            />
-            <div className="pointer-events-none absolute inset-x-2 bottom-2 bg-ink/85 px-3 py-2 text-center backdrop-blur-[2px]">
-              <p className="font-display text-lg font-black uppercase tracking-[0.1em] text-paper sm:text-xl">
-                {PERSON.name}
-              </p>
-            </div>
-          </div>
-          <figcaption className="mt-3 border-t border-border pt-2 text-[13px] italic text-muted-foreground">
-            Fig 1. — {PERSON.name} at work, {PERSON.city.split(",")[0]}, 2026.
+          </TiltFrame>
+          <figcaption className="mt-3 border-t border-border pt-2 text-xs italic text-muted-foreground sm:text-[13px]">
+            Fig 1. — {PERSON.name} at work, {PERSON.city.split(",")[0]}, {cfg.portrait.captionYear}.
           </figcaption>
         </motion.figure>
       </motion.div>
 
-      <motion.div
-        variants={stagger}
-        initial="hidden"
-        animate="show"
-        className="border-t border-border bg-paper-alt"
-      >
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px px-5 sm:grid-cols-4">
-          {STATS.map((stat) => (
-            <motion.div
-              key={stat.label}
-              variants={fadeUp}
-              className="px-2 py-5 text-center sm:py-6"
+      {/* ── Scroll cue ── */}
+      {cfg.scrollCue.show && (
+        <div className="relative hidden justify-center pb-6 lg:flex">
+          <a
+            href={cfg.scrollCue.href}
+            aria-label="Scroll to projects"
+            className="text-muted-foreground transition-colors hover:text-primary"
+          >
+            <motion.span
+              className="block"
+              {...loopProps(
+                reduced,
+                { y: [0, 6, 0] },
+                { duration: 1.8, repeat: Infinity, ease: "easeInOut" },
+              )}
             >
-              <p className="font-display text-3xl font-black text-primary sm:text-4xl">
-                <CountUp to={stat.value} suffix={stat.suffix} />
-              </p>
-              <p className="eyebrow mt-1 text-muted-foreground">{stat.label}</p>
-            </motion.div>
-          ))}
+              <ArrowDown className="size-5" />
+            </motion.span>
+          </a>
         </div>
-      </motion.div>
+      )}
+
+      {/* ── Tech marquee ── */}
+      {cfg.techMarquee.show && (
+        <div
+          className="relative overflow-hidden border-t border-border py-3"
+          aria-hidden
+          style={{
+            maskImage: "linear-gradient(to right, transparent, #000 8%, #000 92%, transparent)",
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent, #000 8%, #000 92%, transparent)",
+          }}
+        >
+          <motion.div
+            className="flex w-max gap-10 whitespace-nowrap"
+            {...loopProps(
+              reduced,
+              { x: ["0%", "-50%"] },
+              { duration: cfg.techMarquee.speedSeconds, repeat: Infinity, ease: "linear" },
+            )}
+          >
+            {[...cfg.techMarquee.items, ...cfg.techMarquee.items].map((item, i) => (
+              <span key={`${item}-${i}`} className="eyebrow flex items-center gap-10 text-muted-foreground">
+                {item}
+                <span className="size-1 rotate-45 bg-primary" />
+              </span>
+            ))}
+          </motion.div>
+        </div>
+      )}
+
+      {/* ── Stats ── */}
+      {cfg.stats.show && (
+        <motion.div
+          variants={stagger}
+          initial="hidden"
+          animate="show"
+          className="relative border-t border-border bg-paper-alt"
+        >
+          <div className="mx-auto grid max-w-6xl grid-cols-2 px-5 sm:grid-cols-4">
+            {STATS.map((stat, i) => (
+              <motion.div
+                key={stat.label}
+                variants={fadeUp}
+                className={`px-2 py-5 text-center sm:py-7 ${
+                  i % 2 === 0 ? "border-r border-border" : "sm:border-r sm:border-border"
+                } ${i < 2 ? "border-b border-border sm:border-b-0" : ""} ${
+                  i === STATS.length - 1 ? "sm:border-r-0" : ""
+                }`}
+              >
+                <p className="font-display text-3xl font-black text-primary sm:text-4xl lg:text-5xl">
+                  <CountUp to={stat.value} suffix={stat.suffix} />
+                </p>
+                <p className="eyebrow mt-1 text-muted-foreground">{stat.label}</p>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      )}
     </section>
   );
 }
