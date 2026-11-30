@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Masthead } from "@/components/site/Masthead";
+import { WelcomeScreen } from "@/components/site/WelcomeScreen";
 import { Hero } from "@/components/site/Hero";
 import { About } from "@/components/site/About";
 import { Skills } from "@/components/site/Skills";
@@ -106,6 +107,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <>
+      <WelcomeScreen />
       <div aria-hidden className="grain-overlay" />
       <motion.div
         initial={{ opacity: 0, scale: 0.985 }}
